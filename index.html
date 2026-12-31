@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Shoug</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;font-family:Tajawal,sans-serif;background:#ffc2d8}
+.page{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vh;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);text-align:center}
+#p1{background:linear-gradient(160deg,#ffe3ee,#ff9fc2,#ffc8dd,#f76fa3);background-size:300% 300%;animation:bg 9s ease infinite alternate}
+#p2{background:radial-gradient(circle at 50% 55%,#e0284a,#a50b2b 50%,#4a0214);color:#ffe9ec;clip-path:circle(0 at 50% 68%);visibility:hidden;transition:clip-path 1.2s ease,visibility 0s 1.2s;gap:0;justify-content:space-evenly}
+#p2.open{clip-path:circle(150% at 50% 68%);visibility:visible;transition:clip-path 1.2s ease}
+h1,h2{font-family:'Great Vibes',cursive;font-weight:400;direction:ltr}
+h1{font-size:clamp(64px,22vw,120px);line-height:1.2;padding:0 8px;background:linear-gradient(90deg,#8c1248,#e0457f,#fff,#e0457f,#8c1248);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite;filter:drop-shadow(0 4px 10px #b01b5a55)}
+h2{font-size:clamp(46px,14vw,80px);text-shadow:0 0 22px #ff8fa3}
+button{font:800 22px Tajawal,sans-serif;color:#fff;background:linear-gradient(135deg,#ff5c98,#c2185b);border:2px solid #ffffffaa;border-radius:50px;padding:18px 36px;box-shadow:0 10px 30px #c2185b66;animation:pulse 1.8s infinite}
+button:active{transform:scale(.94)}
+#stage{width:100%;height:62vh;touch-action:none;cursor:grab;position:relative;font-size:130px;line-height:62vh}
+#stage canvas{display:block}
+#p2::before{content:"";position:absolute;left:50%;top:48%;width:120vw;height:120vw;max-width:700px;max-height:700px;translate:-50% -50%;border-radius:50%;background:repeating-conic-gradient(#ffb3c10d 0 8deg,#0000 8deg 24deg);-webkit-mask:radial-gradient(#000,#0000 68%);mask:radial-gradient(#000,#0000 68%);animation:spin 40s linear infinite;will-change:transform}
+#p2>*{position:relative;z-index:1}
+#p2 h2,#p2 p{opacity:0;translate:0 24px;transition:opacity 1s 1s,translate 1s 1s}
+#p2.open h2,#p2.open p{opacity:1;translate:0}
+#p2.open p{transition-delay:8.5s}
+@keyframes spin{to{rotate:1turn}}
+p{font-size:21px;line-height:1.8;max-width:320px;position:relative}
+@keyframes bg{to{background-position:100% 100%}}
+@keyframes shine{to{background-position:250% 0}}
+@keyframes pulse{50%{box-shadow:0 0 0 14px #ff5c9800,0 10px 30px #c2185b66;scale:1.05}0%{box-shadow:0 0 0 0 #ff5c9899}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section class="page" id="p1">
+  <h1>For Shoug</h1>
+  <button id="go">وريني المفاجأة</button>
+</section>
+
+<section class="page" id="p2">
+  <h2>For Shoug</h2>
+  <div id="stage" aria-label="بوكيه ورد ثلاثي الأبعاد، اسحبي لتدويره"></div>
+  <p>هالورد كله إلك<br>لأنك بتستاهلي كل إشي حلو<br><small>لفّي البوكيه بإصبعك</small></p>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const stage = document.getElementById('stage');
+let tiltX = 0, tiltY = 0, zero = null;
+const clamp = x => Math.max(-1, Math.min(1, x));
+function startTilt() {
+  const D = window.DeviceOrientationEvent;
+  if (!D || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const listen = () => addEventListener('deviceorientation', e => {
+    if (e.gamma === null) return;
+    zero = zero || {g:e.gamma, b:e.beta};
+    tiltX = clamp((e.gamma - zero.g)/30); tiltY = clamp((e.beta - zero.b)/30);
+  });
+  if (D.requestPermission) D.requestPermission().then(r => { if (r === 'granted') listen(); }).catch(() => {});
+  else listen();
+}
+function bouquet() {
+  if (!window.THREE) { return; }
+  const T = THREE, V = (x,y,z) => new T.Vector3(x,y,z), up = V(0,1,0);
+  const renderer = new T.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  stage.appendChild(renderer.domElement);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(36, 1, .1, 100), all = new T.Group();
+  scene.add(all, new T.HemisphereLight(0xffe6ee, 0x3a0210, .65));
+  [[0xfff1ea,1.5,2,6,4],[0xff6f91,.9,-5,2,-3]].forEach(([c,i,x,y,z]) => {
+    const l = new T.DirectionalLight(c,i); l.position.set(x,y,z); scene.add(l);
+  });
+  const mat = (color, o={}) => new T.MeshStandardMaterial({color, roughness:.55, side:T.DoubleSide, ...o});
+  const mesh = (g, m, parent=all) => { const x = new T.Mesh(g, m); parent.add(x); return x; };
+
+  renderer.outputEncoding = T.sRGBEncoding;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  const key = scene.children.find(o => o.isDirectionalLight);
+  key.castShadow = true; key.shadow.mapSize.set(1024,1024); key.shadow.bias = -.002; key.shadow.radius = 3;
+  Object.assign(key.shadow.camera, {left:-3, right:3, top:3, bottom:-3});
+
+  // بتلة ملفوفة: غامقة من تحت وفاتحة على الحافة
+  function petalGeo(curl) {
+    const g = new T.PlaneGeometry(2, 1, 14, 12), p = g.attributes.position, col = [];
+    for (let i = 0; i < p.count; i++) {
+      const u = p.getX(i), v = p.getY(i) + .5;
+      const arc = 1.2 * (v < .7 ? .3 + .7*Math.sin(v/.7*Math.PI/2) : Math.sqrt(Math.max(.04, 1 - ((v-.7)/.31)**2)));
+      const r = .75*Math.sin(v*Math.PI/2) + curl*.55*v**5 + u*u*.06 + Math.sin(u*9)*.012*v;
+      p.setXYZ(i, r*Math.sin(u*arc), v - curl*.22*v**6 + Math.sin(u*5)*.02*v, r*Math.cos(u*arc));
+      const c = .28 + .72*v + (v > .9 ? .18 : 0) - Math.abs(Math.sin(u*14))*.05;
+      col.push(c, c, c);
+    }
+    g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    return g;
+  }
+  const dropGeo = new T.SphereGeometry(1, 12, 10);
+  const water = new T.MeshStandardMaterial({color:0xffffff, transparent:true, opacity:.5, roughness:.04, metalness:.35, emissive:0x553038});
+  const shine = new T.MeshBasicMaterial({color:0xffffff});
+  const geos = [petalGeo(0), petalGeo(.35), petalGeo(.85)];
+  function tex(size, paint) {
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    paint(c.getContext('2d'), size);
+    const t = new T.CanvasTexture(c); t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return t;
+  }
+  const rnd = Math.random;
+  const cv = tex(512, (g, s) => {
+    g.fillStyle = '#f4f0f0'; g.fillRect(0,0,s,s);
+    for (let i = 0; i < 260; i++) {
+      const x = rnd()*s, y = rnd()*s, R = 8 + rnd()*40, b = g.createRadialGradient(x,y,0,x,y,R);
+      b.addColorStop(0, rnd() < .5 ? 'rgba(255,255,255,.14)' : 'rgba(110,30,50,.09)'); b.addColorStop(1, 'rgba(128,64,80,0)');
+      g.fillStyle = b; g.fillRect(x-R, y-R, R*2, R*2);
+    }
+    for (let i = 0; i < 220; i++) {
+      const x = rnd()*s;
+      g.strokeStyle = `rgba(95,0,25,${.04 + rnd()*.11})`; g.lineWidth = .4 + rnd()*1.6;
+      g.beginPath(); g.moveTo(s/2 + (x-s/2)*.15, s); g.quadraticCurveTo(x, s*.6, x + (x-s/2)*.3, rnd()*s*.4); g.stroke();
+    }
+    for (let i = 0; i < 9000; i++) { g.fillStyle = rnd() < .5 ? '#ffffff30' : '#50001022'; g.fillRect(rnd()*s, rnd()*s, 1.5, 1.5); }
+  }).image;
+  const veins = new T.CanvasTexture(cv); veins.encoding = T.sRGBEncoding;
+  const rgb = c => new T.Color(c).convertSRGBToLinear();
+  const reds = [0xc4001f, 0xe63a72, 0xffe4e0].map(c => mat(rgb(c), {vertexColors:true, map:veins, bumpMap:veins, bumpScale:.018, roughness:.7, emissive:rgb(c).multiplyScalar(.1)}));
+  reds.forEach(m => m.onBeforeCompile = sh => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>',
+      'gl_FragColor.rgb += diffuseColor.rgb * pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.5) * 0.55;\n#include <dithering_fragment>');
+  });
+  const green = mat(rgb(0x2f6b32), {roughness:.7}), roses = [], N = 15, base = V(0,-1.9,0), n = 28;
+  for (let i = 0; i < N; i++) {
+    const r = Math.sqrt((i+.3)/N), a = i*2.39996;
+    const pos = V(Math.cos(a)*r*1.65, 1.3 - r*r*.95, Math.sin(a)*r*1.65);
+    const tone = reds[i%7===3 ? 2 : i%5===2 ? 1 : 0];
+    const rose = new T.Group(), petals = [];
+    for (let j = 0; j < n; j++) {
+      const k = j/(n-1), s = .13 + .36*Math.sqrt(k);
+      const turn = new T.Group(); turn.rotation.y = j*2.39996 + i; rose.add(turn);
+      const m = mesh(geos[k < .45 ? 0 : k < .72 ? 1 : 2], tone, turn);
+      const w = s*(.93 + rnd()*.14); m.scale.set(w, s*(1.2 - .4*k)*(.94 + rnd()*.12), w); turn.rotation.y += (rnd()-.5)*.35; m.position.y = -k*.07;
+      m.castShadow = m.receiveShadow = true;
+      if (k > .5 && rnd() < .3) {
+        const g = m.geometry.attributes.position, id = (3 + (rnd()*6|0))*15 + 4 + (rnd()*7|0), z = .014 + rnd()*.014;
+        const d = mesh(dropGeo, water, m); d.position.set(g.getX(id)*.96, g.getY(id), g.getZ(id)*.96);
+        d.scale.set(z/m.scale.x, z/m.scale.y, z/m.scale.z);
+        const glint = mesh(dropGeo, shine, d); glint.scale.setScalar(.3); glint.position.set(.3,.65,.65);
+      }
+      petals.push([m, k*k*k*.95]);
+    }
+    rose.position.copy(pos);
+    rose.quaternion.setFromUnitVectors(up, pos.clone().sub(V(0,-.6,0)).normalize());
+    const holder = new T.Group(); holder.userData.rose = true; all.add(holder); holder.add(rose);
+    roses.push({rose, holder, petals, delay:.4 + i*.42, from:V(Math.cos(a*3)*4.5, 3.5, 2.5), landed:false});
+    const curve = new T.QuadraticBezierCurve3(base, V(pos.x*.2, pos.y-1, pos.z*.2), pos);
+    mesh(new T.TubeGeometry(curve, 16, .035, 6), green, holder);
+  }
+
+  const ball = new T.SphereGeometry(1, 8, 6);
+  const blade = new T.PlaneGeometry(1, 1, 8, 20), b = blade.attributes.position;
+  for (let i = 0; i < b.count; i++) {
+    const x = b.getX(i), v = b.getY(i) + .5;
+    const w = Math.sin(Math.PI*v**.8)*.55*(1 + .07*Math.sin(v*55));
+    b.setXYZ(i, x*w, v, Math.abs(x)*w*.45 - v*v*.18);
+  }
+  blade.computeVertexNormals();
+  for (let i = 0; i < 16; i++) {
+    const a = i/16*6.283, l = mesh(blade, green);
+    l.position.set(Math.cos(a)*1.2, .05, Math.sin(a)*1.2);
+    l.quaternion.setFromUnitVectors(up, V(Math.cos(a), .25 + (i%3)*.15, Math.sin(a)).normalize());
+    l.scale.set(1, 1.05, 1); l.receiveShadow = true;
+  }
+  const white = mat(0xffffff, {emissive:0x886670});
+  for (let i = 0; i < 70; i++) {
+    const a = Math.random()*6.283, r = .4 + Math.random()*1.65;
+    const d = mesh(ball, white); d.scale.setScalar(.025 + Math.random()*.025);
+    d.position.set(Math.cos(a)*r, 1.55 - r*r*.34 + Math.random()*.3, Math.sin(a)*r);
+  }
+
+  const crumple = tex(512, (g, s) => {
+    g.fillStyle = '#eee'; g.fillRect(0,0,s,s);
+    for (let i = 0; i < 420; i++) {
+      const x = rnd()*s, y = rnd()*s;
+      g.fillStyle = rnd() < .5 ? 'rgba(255,255,255,.13)' : 'rgba(90,70,70,.05)';
+      g.beginPath(); g.moveTo(x,y);
+      g.lineTo(x + rnd()*90-45, y + rnd()*90-45); g.lineTo(x + rnd()*90-45, y + rnd()*90-45); g.fill();
+    }
+    for (let i = 0; i < 12000; i++) { g.fillStyle = rnd() < .5 ? '#fff5' : '#7a606018'; g.fillRect(rnd()*s, rnd()*s, 1, 2); }
+  });
+  const paperMat = c => mat(rgb(c), {map:crumple, bumpMap:crumple, bumpScale:.035, roughness:.85, emissive:rgb(c).multiplyScalar(.08)});
+  const kraft = paperMat(0xf2c4cc), tissue = paperMat(0xfff6ee), edge = new T.LineBasicMaterial({color:0xd9a441});
+  function sheet(mid, span, rad, lift, m, low, gild) {
+    const g = new T.PlaneGeometry(2, 1, 32, 20), q = g.attributes.position, rim = [];
+    const front = Math.max(0, Math.sin(mid));
+    for (let i = 0; i < q.count; i++) {
+      const u = q.getX(i), v = q.getY(i) + .5, a = mid + u*span/2;
+      const top = low ? -2.55 + Math.abs(u)*.08 : .45 - front*.75 + lift*(1 - Math.abs(u)**1.4);
+      const y = -1.55 + v*(top + 1.55);
+      const fold = (Math.sin(u*11 + mid*5)*.05 + Math.sin(u*4 - v*9)*.035) * (low ? v : Math.sqrt(v));
+      const r = .4 + (rad - .4)*Math.pow(v, low ? 1.6 : .8) + fold + u*.04;
+      q.setXYZ(i, Math.cos(a)*r, y, Math.sin(a)*r);
+      if (v > .999) rim.push(V(Math.cos(a)*r, y, Math.sin(a)*r));
+    }
+    g.computeVertexNormals();
+    const s = mesh(g, m); s.userData.kind = 'paper'; s.castShadow = s.receiveShadow = true;
+    if (gild) s.add(new T.Line(new T.BufferGeometry().setFromPoints(rim), edge));
+  }
+  for (let i = 0; i < 7; i++) sheet(i/7*6.283 + .35, 1.5, 1.95 + (i%2)*.14, .75 + (i%3)*.14, kraft, false, true);
+  for (let i = 0; i < 6; i++) sheet(i/6*6.283, 1.45, 1.7, .9, tissue, false, false);
+  for (let i = 0; i < 5; i++) sheet(i/5*6.283, 1.6, .72 + (i%2)*.05, 0, kraft, true, true);
+
+  // شريطة ساتان
+  const satin = mat(rgb(0x8e0e2e), {metalness:.45, roughness:.28, emissive:rgb(0x2a0008)});
+  function ribbon(points, wide) {
+    const c = new T.CatmullRomCurve3(points.map(a => V(...a))), g = new T.PlaneGeometry(1, 1, 40, 4), q = g.attributes.position;
+    for (let i = 0; i < q.count; i++) {
+      const t = q.getX(i) + .5, side = q.getY(i), pt = c.getPoint(t);
+      const d = c.getTangent(t).cross(V(0,0,1)).normalize();
+      pt.addScaledVector(d, side*wide); pt.z += Math.cos(side*6.283)*.025;
+      q.setXYZ(i, pt.x, pt.y, pt.z);
+    }
+    g.computeVertexNormals();
+    const s = mesh(g, satin); s.userData.kind = 'ribbon'; s.castShadow = true;
+  }
+  const band = mesh(new T.CylinderGeometry(.53, .51, .24, 48, 1, true), satin); band.position.y = -1.55; band.userData.kind = 'ribbon';
+  [-1,1].forEach(d => {
+    ribbon([[0,-1.55,.6],[d*.4,-1.3,.74],[d*.75,-1.45,.72],[d*.45,-1.75,.7],[0,-1.58,.62]], .2);
+    ribbon([[0,-1.58,.62],[d*.22,-1.9,.82],[d*.18,-2.2,.86],[d*.45,-2.6,.9]], .17);
+  });
+  const knot = mesh(new T.SphereGeometry(.13, 20, 14), satin); knot.scale.set(1, .85, .7); knot.position.set(0,-1.56,.66); knot.userData.kind = 'ribbon';
+
+  const done = .4 + N*.42 + 1;
+  const extras = all.children.filter(o => !o.userData.rose).map((o, i) => {
+    const paper = o.userData.kind === 'paper', ribbon = o.userData.kind === 'ribbon';
+    return {o, paper, size:o.scale.clone(), y:o.position.y, at: paper ? done + (i % 18)*.07 : ribbon ? done + 1.6 : 1 + (i % 20)*.3};
+  });
+  const falling = Array.from({length:34}, () => {
+    const m = mesh(geos[1], reds[rnd() < .7 ? 0 : 1], scene), s = .14 + rnd()*.12;
+    m.scale.set(s, s, s*.5); m.visible = false;
+    return {m, x:(rnd()-.5)*5, y:rnd()*7, z:(rnd()-.3)*3.5, v:.22 + rnd()*.28, ph:rnd()*6.28};
+  });
+  function merge(root, list) {
+    root.updateWorldMatrix(true, true);
+    const inv = root.matrixWorld.clone().invert(), groups = new Map();
+    list.forEach(o => o.traverse(m => {
+      if (!m.isMesh) return;
+      if (!groups.has(m.material)) groups.set(m.material, []);
+      groups.get(m.material).push(m);
+    }));
+    groups.forEach((ms, material) => {
+      const data = {position:[], normal:[], uv:[], color:[]}, index = [];
+      let n = 0;
+      ms.forEach(m => {
+        const g = m.geometry.clone().applyMatrix4(inv.clone().multiply(m.matrixWorld)), count = g.attributes.position.count;
+        for (const k in data) {
+          const a = g.attributes[k], size = k === 'uv' ? 2 : 3;
+          for (let i = 0; i < count*size; i++) data[k].push(a ? a.array[i] : 1);
+        }
+        if (g.index) for (const i of g.index.array) index.push(i + n);
+        else for (let i = 0; i < count; i++) index.push(i + n);
+        n += count; g.dispose();
+      });
+      const g = new T.BufferGeometry();
+      for (const k in data) g.setAttribute(k, new T.Float32BufferAttribute(data[k], k === 'uv' ? 2 : 3));
+      g.setIndex(index);
+      const out = mesh(g, material, root);
+      out.castShadow = ms[0].castShadow; out.receiveShadow = ms[0].receiveShadow;
+    });
+    list.forEach(o => o.parent.remove(o));
+  }
+  let greensMerged = false;
+  renderer.shadowMap.autoUpdate = false;
+  let count = 0, prev = performance.now();
+  const pts = [];
+  for (let i = 0; i < 160; i++) pts.push(V((Math.random()-.5)*6, (Math.random()-.5)*6, (Math.random()-.5)*4));
+  const stars = new T.Points(new T.BufferGeometry().setFromPoints(pts),
+    new T.PointsMaterial({color:0xffe9a8, size:.035, transparent:true, blending:T.AdditiveBlending, depthWrite:false}));
+  scene.add(stars);
+
+  function fit() {
+    const w = stage.clientWidth, ht = stage.clientHeight, t = Math.tan(Math.PI/10);
+    renderer.setSize(w, ht); cam.aspect = w/ht;
+    cam.position.set(0, 2.9, Math.max(2.25/(t*cam.aspect), 2.5/t));
+    cam.lookAt(0, -.15, 0); cam.updateProjectionMatrix();
+  }
+  addEventListener('resize', fit); fit();
+
+  let drag = null, spin = 0, speed = 0;
+  stage.onpointerdown = e => { drag = e.clientX; stage.setPointerCapture(e.pointerId); };
+  stage.onpointermove = e => { if (drag === null) return; speed = (e.clientX - drag)*.012; spin += speed; drag = e.clientX; };
+  stage.onpointerup = stage.onpointercancel = () => drag = null;
+
+  const ease = x => { x = Math.min(Math.max(x,0),1) - 1; return 1 + 2.7*x*x*x + 1.7*x*x; };
+  let tx = 0, ty = 0;
+  renderer.compile(scene, cam);
+  const start = performance.now();
+  (function frame(now) {
+    const t = calm ? 20 : Math.max(0, now - start)/1000;
+    const step = Math.min((now || prev) - prev, 50)/16.7; prev = now || prev;
+    if (drag === null) { speed *= Math.pow(.95, step); spin += speed + (calm ? 0 : .004*step); }
+    tx += (tiltX - tx)*.06; ty += (tiltY - ty)*.06;
+    all.rotation.y = spin + tx*.6;
+    all.rotation.x = ty*.22;
+    cam.position.x = tx*.7; cam.lookAt(0, -.15, 0);
+    falling.forEach(({m, x, y, z, v, ph}) => {
+      m.visible = !calm && t > 1;
+      const fy = 3.6 - ((y + t*v) % 7);
+      m.position.set(x + Math.sin(t*.7 + ph)*.35, fy, z);
+      m.rotation.set(t*v*2 + ph, t*.6 + ph, Math.sin(t + ph));
+    });
+    all.position.y = calm ? 0 : Math.sin(t*1.6)*.06;
+    all.rotation.z = calm ? 0 : Math.sin(t*1.1)*.025;
+    extras.forEach(({o, paper, size, y, at}) => {
+      const k = ease((t - at)/1.1);
+      o.visible = t > at;
+      o.scale.copy(size).multiplyScalar(Math.max(.001, k));
+      if (paper) o.position.y = y - (1-k)*2.5;
+    });
+    roses.forEach(item => {
+      const {rose, holder, petals, delay, from} = item, q = (t - delay)/1.3;
+      const fly = 1 - Math.pow(1 - Math.min(Math.max(q,0),1), 3);
+      holder.visible = q > 0;
+      holder.position.copy(from).multiplyScalar(1 - fly);
+      holder.rotation.y = (1 - fly)*2.5;
+      const o = ease((t - delay - .7)/1.6);
+      rose.scale.setScalar(1 + Math.sin(Math.PI*Math.min(Math.max((t-delay-1.2)/.5,0),1))*.12);
+      if (!item.merged) {
+        petals.forEach(([m, tilt]) => m.rotation.x = tilt*o);
+        if (t > delay + 2.4) { rose.scale.setScalar(1); merge(rose, [...rose.children]); item.merged = true; }
+      }
+    });
+    const near = 1 - Math.min(t/(done+1), 1);
+    cam.zoom = 1 + near*near*.25; cam.updateProjectionMatrix();
+    stars.rotation.y = t*.08;
+    stars.material.opacity = .65 + Math.sin(t*3)*.35;
+    if (!greensMerged && t > done + 3) {
+      greensMerged = true;
+      merge(all, all.children.filter(o => o.isMesh && !o.userData.kind));
+      extras.splice(0, extras.length, ...extras.filter(e => e.o.parent));
+    }
+    renderer.shadowMap.needsUpdate = count++ % 2 === 0;
+    renderer.render(scene, cam);
+    requestAnimationFrame(frame);
+  })(start);
+}
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let open = false;
+document.getElementById('go').onclick = () => {
+  if (open) return;
+  open = true;
+  document.getElementById('p2').classList.add('open');
+  startTilt();
+  setTimeout(() => { bouquet(); document.getElementById('p1').style.display = 'none'; }, 1250);
+};
+
+if (!calm) {
+  const sn = document.createElement('canvas'), g = sn.getContext('2d');
+  sn.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4';
+  document.body.appendChild(sn);
+  let W, H;
+  const size = () => { W = sn.width = innerWidth; H = sn.height = innerHeight; };
+  addEventListener('resize', size); size();
+  const flakes = Array.from({length:120}, () => ({x:Math.random(), y:Math.random(), r:1 + Math.random()**2*3.5, p:Math.random()*6.28}));
+  const dot = document.createElement('canvas'); dot.width = dot.height = 32;
+  const d2 = dot.getContext('2d'), glow = d2.createRadialGradient(16,16,0,16,16,16);
+  glow.addColorStop(.35, '#fff'); glow.addColorStop(1, '#fff0'); d2.fillStyle = glow; d2.fillRect(0,0,32,32);
+  let last = 0;
+  (function snow(now) {
+    const dt = Math.min((now - last)/1000, .05); last = now;
+    g.clearRect(0,0,W,H);
+    flakes.forEach(f => {
+      f.y = (f.y + dt*(.025 + f.r*.018)) % 1;
+      g.globalAlpha = .45 + f.r*.12;
+      const d = f.r*4; g.drawImage(dot, f.x*W + Math.sin(now/1100 + f.p)*18 - tiltX*f.r*9 - d/2, f.y*H - d/2, d, d);
+    });
+    requestAnimationFrame(snow);
+  })(0);
+}
+</script>
+</body>
+</html>
